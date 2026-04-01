@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scent G12 - Master Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; background: #f8fafc; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); }
+        select.custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236366f1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+  
+
+    <div class="max-w-6xl mx-auto">
+      <img src="https://uploads.onecompiler.io/43zt9ybcu/44hnqdw3g/Gemini_Generated_Image_749okp749okp749o-removebg-preview.png"class="h-12 w-auto object-contain">
+        <h1 class="text-2xl font-black text-indigo-600 mb-8 uppercase italic tracking-widest">9Scent Master Admin</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4">
+                <div class="glass p-6 rounded-[2rem] shadow-xl sticky top-8 border-2 border-white">
+                    <h2 class="text-lg font-bold mb-6 border-l-4 border-indigo-600 pl-3">បន្ថែម/កែប្រែ ទំនិញ</h2>
+                    <div class="space-y-4">
+                        <input type="hidden" id="pId">
+                        <input type="text" id="pName" placeholder="ឈ្មោះផលិតផល" class="w-full p-4 rounded-xl bg-slate-50 outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="pPrice" placeholder="តម្លៃ ($)" class="w-full p-4 rounded-xl bg-slate-50 outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-500">
+                        <input type="number" id="pStock" placeholder="ចំនួនក្នុងស្តុក" class="w-full p-4 rounded-xl bg-slate-50 outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-500">
+                        
+                        <div class="h-32 bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden border-2 border-dashed border-slate-300 relative">
+                            <img id="img-preview" class="hidden w-full h-full object-cover">
+                            <input type="file" id="fileInput" class="hidden" onchange="handleFile(this)">
+                            <button onclick="document.getElementById('fileInput').click()" class="text-xs font-bold text-slate-500">📁 រើសរូបភាព</button>
+                        </div>
+
+                        <button onclick="saveData()" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold shadow-lg hover:bg-indigo-700 transition">រក្សាទុកទិន្នន័យ</button>
+                        <button onclick="resetForm()" id="cancelBtn" class="hidden w-full py-2 text-slate-500 text-sm">បោះបង់</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="glass p-6 rounded-[2rem] shadow-xl border-2 border-white">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-xs font-bold text-slate-400 uppercase border-b">
+                                    <th class="pb-4">ទំនិញ</th>
+                                    <th class="pb-4 text-center">ស្តុក</th>
+                                    <th class="pb-4 text-center">លក់/ថែម</th>
+                                    <th class="pb-4 text-right">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 mb-20 space-y-8">
+            <div class="glass p-8 rounded-[2.5rem] shadow-2xl border-2 border-indigo-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-3 h-3 bg-red-500 rounded-full animate-ping"></div>
+                    <h2 class="text-xl font-black text-slate-800 uppercase italic">Floating Order Live Control</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="liveCustName" placeholder="ឈ្មោះភ្ញៀវ" class="p-4 rounded-2xl bg-slate-50 ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-red-500 font-bold transition-all">
+                    <input type="text" id="liveLocation" placeholder="ទីតាំង/ខេត្ត" class="p-4 rounded-2xl bg-slate-50 ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-red-500 font-bold transition-all">
+                    <select id="liveProductSelect" class="custom-select p-4 rounded-2xl bg-slate-50 ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-red-500 font-bold cursor-pointer">
+                        <option value="">-- រើសទំនិញលក់ដាច់ --</option>
+                    </select>
+                </div>
+
+                <button onclick="sendToLive()" class="w-full mt-6 py-5 bg-black text-white rounded-[1.8rem] font-black text-sm uppercase tracking-[0.3em] hover:bg-red-600 shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3">
+                    <span>SEND TO LIVE & DEDUCT STOCK</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                </button>
+            </div>
+
+            <div class="glass p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 italic">Recent Live History (លុបចោល = បូកស្តុកវិញ)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] font-black text-slate-300 uppercase border-b pb-4">
+                                <th class="pb-4">ភ្ញៀវ & ទីតាំង</th>
+                                <th class="pb-4">ទំនិញ</th>
+                                <th class="pb-4 text-right">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="live-history-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+<section class="py-10 bg-slate-50 flex items-center justify-center font-['Kantumruy_Pro']">
+    <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 overflow-hidden">
+        <div class="bg-indigo-600 p-8 text-center text-white">
+            <h2 class="text-xl font-black uppercase tracking-widest">9Scent News Feed</h2>
+            <p class="text-indigo-200 text-[10px] mt-1 uppercase">Upload Status to Firebase</p>
+        </div>
+
+        <div class="p-8 space-y-6">
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-2 ml-2">ព័ត៌មានអត្ថបទ</label>
+                <textarea id="fb-msg" rows="4" 
+                    class="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl outline-none focus:border-indigo-500 focus:bg-white transition-all text-sm"
+                    placeholder="សរសេរព័ត៌មាននៅទីនេះ..."></textarea>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-2 ml-2">ជ្រើសរើសរូបភាព</label>
+                <div class="relative h-40 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden">
+                    <img id="fb-preview" class="hidden w-full h-full object-cover">
+                    <input type="file" id="fb-file" accept="image/*" class="hidden" onchange="handleFbFile(this)">
+                    <button onclick="document.getElementById('fb-file').click()" id="fb-upload-icon" class="flex flex-col items-center text-slate-400 group hover:text-indigo-500 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-[10px] font-bold uppercase">ចុចដើម្បីរើសរូបភាព</span>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="handleFirebaseUpload()" id="fb-btn" 
+                class="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg hover:bg-indigo-700 active:scale-95 transition-all">
+                បង្ហោះព័ត៌មានឥឡូវនេះ
+            </button>
+        </div>
+    </div>
+</section>
+
+<script>
+    let fbBase64Image = "";
+
+    // មុខងារបង្ហាញ Preview រូបភាព និងបម្លែងជា Base64 (ដូចការបង្ហោះផលិតផល)
+    function handleFbFile(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                fbBase64Image = e.target.result;
+                document.getElementById('fb-preview').src = fbBase64Image;
+                document.getElementById('fb-preview').classList.remove('hidden');
+                document.getElementById('fb-upload-icon').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // មុខងារបង្ហោះទៅ Firebase
+    function handleFirebaseUpload() {
+        const msg = document.getElementById('fb-msg').value;
+        const btn = document.getElementById('fb-btn');
+
+        if (!msg && !fbBase64Image) {
+            return alert("សូមបញ្ចូលអត្ថបទ ឬ រូបភាព!");
+        }
+
+        btn.disabled = true;
+        btn.innerText = "កំពុងរក្សាទុក...";
+
+        const newsData = {
+            message: msg,
+            image: fbBase64Image,
+            timestamp: Date.now(),
+            type: fbBase64Image ? "image" : "text"
+        };
+
+        // រក្សាទុកក្នុង Table ថ្មីឈ្មោះ "news_feed"
+        db.ref("news_feed").push(newsData).then(() => {
+            alert("✅ បង្ហោះព័ត៌មានទៅ Firebase រួចរាល់!");
+            
+            // សម្អាត Form វិញ
+            document.getElementById('fb-msg').value = "";
+            document.getElementById('fb-preview').classList.add('hidden');
+            document.getElementById('fb-upload-icon').classList.remove('hidden');
+            fbBase64Image = "";
+            
+            btn.disabled = false;
+            btn.innerText = "បង្ហោះព័ត៌មានឥឡូវនេះ";
+        }).catch((error) => {
+            alert("Error: " + error.message);
+            btn.disabled = false;
+            btn.innerText = "បង្ហោះព័ត៌មានឥឡូវនេះ";
+        });
+    }
+</script>
+   
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBkYNb2QivWX9NpVjzpo5TmyYIxU6xMR4I",
+            authDomain: "myperfumeshop-5b660.firebaseapp.com",
+            projectId: "myperfumeshop-5b660",
+            databaseURL: "https://myperfumeshop-5b660-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        let base64Image = "";
+
+        db.ref("products").on("value", (snapshot) => {
+            const list = document.getElementById('inventory-list');
+            const select = document.getElementById('liveProductSelect');
+            const data = snapshot.val();
+            list.innerHTML = "";
+            const currentSelectVal = select.value;
+            select.innerHTML = '<option value="">-- រើសទំនិញលក់ដាច់ --</option>';
+
+            for (let id in data) {
+                const p = data[id];
+                const stockCount = p.stock || 0;
+                list.innerHTML += `
+                    <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition">
+                        <td class="py-4 flex items-center gap-3">
+                            <img src="${p.img}" class="w-12 h-12 rounded-lg object-cover shadow-sm">
+                            <div>
+                                <div class="font-bold text-slate-700">${p.name}</div>
+                                <div class="text-xs text-indigo-500">${p.price}</div>
+                            </div>
+                        </td>
+                        <td class="py-4 text-center">
+                            <span class="px-4 py-1 rounded-full font-black ${stockCount < 5 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${stockCount}</span>
+                        </td>
+                        <td class="py-4 text-center">
+                            <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden shadow-sm">
+                                <button onclick="updateStock('${id}', -1)" class="px-3 py-1 bg-white hover:bg-red-50 text-red-500 font-bold border-r border-slate-200">- លក់</button>
+                                <button onclick="updateStock('${id}', 1)" class="px-3 py-1 bg-white hover:bg-green-50 text-green-500 font-bold">+ ថែម</button>
+                            </div>
+                        </td>
+                        <td class="py-4 text-right">
+                            <button onclick="prepEdit('${id}', '${p.name}', '${p.price}', ${stockCount}, '${p.img}')" class="text-blue-500 hover:underline mr-2 text-sm">កែ</button>
+                            <button onclick="deleteProduct('${id}')" class="text-red-400 hover:underline text-sm">លុប</button>
+                        </td>
+                    </tr>`;
+                if(stockCount > 0) {
+                    const opt = document.createElement('option');
+                    opt.value = id;
+                    opt.dataset.name = p.name;
+                    opt.dataset.img = p.img;
+                    opt.innerText = `${p.name} (សល់ ${stockCount})`;
+                    select.appendChild(opt);
+                }
+            }
+            select.value = currentSelectVal;
+        });
+
+        function sendToLive() {
+            const name = document.getElementById('liveCustName').value;
+            const loc = document.getElementById('liveLocation').value;
+            const select = document.getElementById('liveProductSelect');
+            const pId = select.value;
+            const opt = select.options[select.selectedIndex];
+
+            if(!name || !loc || !pId) return alert("បំពេញឱ្យគ្រប់សិន Roth!");
+
+            const orderData = {
+                customerName: name,
+                location: loc,
+                productName: opt.dataset.name,
+                productImg: opt.dataset.img,
+                productId: pId, // រក្សាទុក ID ដើម្បីបូកស្តុកវិញពេលលុប
+                timestamp: Date.now()
+            };
+
+            db.ref("recent_orders").push(orderData).then(() => {
+                db.ref("products/" + pId + "/stock").transaction(s => (s || 0) - 1);
+                alert("✅ បង្ហោះរួចរាល់!");
+                document.getElementById('liveCustName').value = "";
+                document.getElementById('liveLocation').value = "";
+                select.selectedIndex = 0;
+            });
+        }
+
+        // មុខងារលុបប្រវត្តិ និងបូកស្តុកចូលវិញអូតូ
+        function cancelOrder(orderId, productId) {
+            if(confirm("តើប្អូនចង់លុបការបង្ហោះនេះ និងបូកស្តុកចូលវិញមែនទេ?")) {
+                // ១. បូកស្តុកត្រឡប់ទៅទំនិញវិញ
+                db.ref("products/" + productId + "/stock").transaction(s => (s || 0) + 1);
+                // ២. លុបប្រវត្តិបង្ហោះចេញ
+                db.ref("recent_orders/" + orderId).remove();
+                alert("🔄 បានលុប និងបូកស្តុកចូលវិញរួចរាល់!");
+            }
+        }
+
+        db.ref("recent_orders").limitToLast(5).on("value", (snapshot) => {
+            const list = document.getElementById('live-history-list');
+            list.innerHTML = "";
+            const data = snapshot.val();
+            if(!data) return;
+
+            Object.keys(data).reverse().forEach(id => {
+                const item = data[id];
+                list.innerHTML += `
+                    <tr class="border-b border-slate-50 transition hover:bg-slate-50/50">
+                        <td class="py-4">
+                            <div class="font-bold text-slate-700 text-sm">${item.customerName}</div>
+                            <div class="text-[10px] text-red-500 font-bold uppercase">${item.location}</div>
+                        </td>
+                        <td class="py-4">
+                            <div class="flex items-center gap-2">
+                                <img src="${item.productImg}" class="w-8 h-8 rounded shadow-sm object-cover">
+                                <span class="text-xs font-bold text-slate-500">${item.productName}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 text-right">
+                            <button onclick="cancelOrder('${id}', '${item.productId}')" class="text-red-400 hover:text-red-600 text-[10px] font-black uppercase">លុបចោល</button>
+                        </td>
+                    </tr>`;
+            });
+        });
+
+        function updateStock(id, amount) {
+            db.ref("products/" + id + "/stock").transaction(s => {
+                const res = (s || 0) + amount;
+                return res < 0 ? 0 : res;
+            });
+        }
+
+        function saveData() {
+            const id = document.getElementById('pId').value;
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pPrice').value;
+            const stock = parseInt(document.getElementById('pStock').value) || 0;
+            if(!name || !price || !base64Image) return alert("បំពេញឱ្យគ្រប់សិន!");
+            const data = { name, price, stock, img: base64Image };
+            if(id) db.ref("products/" + id).update(data).then(() => { alert("កែប្រែរួចរាល់!"); resetForm(); });
+            else db.ref("products").push(data).then(() => { alert("បន្ថែមរួចរាល់!"); resetForm(); });
+        }
+
+        function prepEdit(id, name, price, stock, img) {
+            document.getElementById('pId').value = id;
+            document.getElementById('pName').value = name;
+            document.getElementById('pPrice').value = price;
+            document.getElementById('pStock').value = stock;
+            base64Image = img;
+            document.getElementById('img-preview').src = img;
+            document.getElementById('img-preview').classList.remove('hidden');
+            document.getElementById('cancelBtn').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('pId').value = "";
+            document.getElementById('pName').value = "";
+            document.getElementById('pPrice').value = "";
+            document.getElementById('pStock').value = "";
+            document.getElementById('img-preview').classList.add('hidden');
+            document.getElementById('cancelBtn').classList.add('hidden');
+            base64Image = "";
+        }
+
+        function deleteProduct(id) {
+            if(confirm("លុបផលិតផលនេះ?")) db.ref("products/" + id).remove();
+        }
+
+        function handleFile(input) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                base64Image = e.target.result;
+                document.getElementById('img-preview').src = base64Image;
+                document.getElementById('img-preview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+        // ១. មុខងារទាញបញ្ជីព័ត៌មានមកបង្ហាញក្នុងតារាង Admin
+db.ref("news_feed").on("value", (snapshot) => {
+    const newsList = document.getElementById('admin-news-list');
+    newsList.innerHTML = "";
+    const data = snapshot.val();
+    
+    if (!data) {
+        newsList.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-500 text-xs">មិនទាន់មានការបង្ហោះនៅឡើយ</td></tr>`;
+        return;
+    }
+
+    // បំប្លែងជា Array និងត្រឡប់យកអាថ្មីមកលើ
+    const posts = Object.keys(data).map(k => ({id: k, ...data[k]})).reverse();
+
+    posts.forEach(post => {
+        const time = new Date(post.timestamp).toLocaleString('km-KH');
+        newsList.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-all">
+                <td class="py-4">
+                    <div class="flex items-center gap-3">
+                        <img src="${post.image || 'https://via.placeholder.com/50'}" class="w-12 h-12 rounded-lg object-cover border border-white/10">
+                        <span class="text-[10px] text-slate-400 font-bold">${time}</span>
+                    </div>
+                </td>
+                <td class="py-4">
+                    <p class="text-xs text-slate-200 line-clamp-2 max-w-xs italic">${post.message || 'គ្មានអត្ថបទ'}</p>
+                </td>
+                <td class="py-4 text-right">
+                    <button onclick="deleteNewsPost('${post.id}')" 
+                            class="text-[10px] font-black uppercase text-red-500 hover:text-red-400 p-2 rounded-lg hover:bg-red-500/10 transition-all">
+                        លុបចោល
+                    </button>
+                </td>
+            </tr>`;
+    });
+});
+
+// ២. មុខងារលុបព័ត៌មានចេញពី Firebase
+function deleteNewsPost(postId) {
+    if (confirm("តើអ្នកពិតជាចង់លុបការបង្ហោះនេះមែនទេ?")) {
+        db.ref("news_feed/" + postId).remove()
+            .then(() => {
+                alert("ការបង្ហោះត្រូវបានលុបដោយជោគជ័យ!");
+            })
+            .catch((error) => {
+                alert("មានបញ្ហាក្នុងការលុប៖ " + error.message);
+            });
+    }
+}
+    </script>
+    <div class="mt-10 glass-panel p-6 bg-white/5 shadow-xl">
+    <h3 class="text-indigo-400 font-black orbitron text-sm mb-4 uppercase tracking-widest">News Feed History (គ្រប់គ្រងការបង្ហោះ)</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-[10px] text-slate-500 uppercase border-b border-white/10">
+                    <th class="pb-3">រូបភាព & កាលបរិច្ឆេទ</th>
+                    <th class="pb-3">ខ្លឹមសារអត្ថបទ</th>
+                    <th class="pb-3 text-right">សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody id="admin-news-list">
+                </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
